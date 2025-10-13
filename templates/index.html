@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>India Weather Analysis Dashboard</title>
+    
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🌡️ India Weather Analysis Dashboard</h1>
+        <p>Historical Temperature Data (1901-2017) - Python Backend</p>
+      </header>
+
+      <div id="error-message" class="error" style="display: none"></div>
+
+      <div class="controls">
+        <div class="control-group">
+          <label for="year-select">📅 Select Year</label>
+          <select id="year-select">
+            <option value="">Loading...</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="month-select">📆 Select Month</label>
+          <select id="month-select">
+            <option value="">Loading...</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="animation-speed">🎬 Animation Speed</label>
+          <input
+            type="range"
+            id="animation-speed"
+            min="100"
+            max="2000"
+            value="500"
+          />
+          <button onclick="startTemperatureAnimation()">
+            Play Year Animation
+          </button>
+        </div>
+      </div>
+
+      <div class="interactive-section">
+        <div class="tabs">
+          <button class="tab active" onclick="showTab('overview')">
+            📊 Overview
+          </button>
+          <button class="tab" onclick="showTab('compare')">
+            ⚖️ Compare Years
+          </button>
+          <button class="tab" onclick="showTab('search')">🔍 Search</button>
+          <button class="tab" onclick="showTab('heatmap')">🌡️ Heatmap</button>
+          <button class="tab" onclick="showTab('analysis')">
+            📈 Advanced Analysis
+          </button>
+        </div>
+
+        <div id="overview-tab" class="tab-content active">
+          <h3>Temperature Overview</h3>
+          <p>
+            Select a year and month above to explore temperature data. Use the
+            animation to see how temperatures change throughout a year.
+          </p>
+        </div>
+
+        <div id="compare-tab" class="tab-content">
+          <h3>Compare Multiple Years</h3>
+          <div class="comparison-controls">
+            <div id="year-checkboxes"></div>
+            <button onclick="compareSelectedYears()">
+              Compare Selected Years
+            </button>
+            <button onclick="clearComparison()">Clear</button>
+          </div>
+          <div id="comparison-results"></div>
+        </div>
+
+        <div id="search-tab" class="tab-content">
+          <h3>Search by Temperature</h3>
+          <div class="search-form">
+            <div>
+              <label>Min Temperature (°C)</label>
+              <input
+                type="number"
+                id="search-min-temp"
+                placeholder="e.g., 25"
+              />
+            </div>
+            <div>
+              <label>Max Temperature (°C)</label>
+              <input
+                type="number"
+                id="search-max-temp"
+                placeholder="e.g., 30"
+              />
+            </div>
+            <div>
+              <label>Month (optional)</label>
+              <select id="search-month">
+                <option value="">All months</option>
+              </select>
+            </div>
+            <div>
+              <button onclick="searchTemperatures()">Search</button>
+            </div>
+          </div>
+          <div id="search-results" class="results-container"></div>
+        </div>
+
+        <div id="heatmap-tab" class="tab-content">
+          <h3>Temperature Heatmap</h3>
+          <p>Click on any cell to jump to that year and month</p>
+          <div id="temperature-heatmap"></div>
+        </div>
+
+        <div id="analysis-tab" class="tab-content">
+          <h3>Advanced Analysis</h3>
+          <div class="chart-container">
+            <h4>Temperature Variability by Year</h4>
+            <div class="chart-wrapper">
+              <canvas id="variability-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading">
+        Loading data from Python backend...
+      </div>
+
+      <div id="dashboard" style="display: none">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Average Temperature</h3>
+            <div class="value" id="avg-temp">--</div>
+            <div class="label">Year <span id="stat-year">--</span></div>
+          </div>
+          <div class="stat-card">
+            <h3>Hottest Month</h3>
+            <div class="value" id="max-temp">--</div>
+            <div class="label" id="hottest-month">--</div>
+          </div>
+          <div class="stat-card">
+            <h3>Coldest Month</h3>
+            <div class="value" id="min-temp">--</div>
+            <div class="label" id="coldest-month">--</div>
+          </div>
+          <div class="stat-card">
+            <h3>Climate Change</h3>
+            <div class="value" id="temp-change">--</div>
+            <div class="label">Since 1901</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-container">
+            <h2>Monthly Temperature Pattern</h2>
+            <div class="chart-wrapper">
+              <canvas id="monthly-chart"></canvas>
+            </div>
+          </div>
+          <div class="chart-container">
+            <h2>Historical Trend</h2>
+            <div class="chart-wrapper">
+              <canvas id="trend-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <h2>Decadal Temperature Averages</h2>
+          <div class="chart-wrapper">
+            <canvas id="decadal-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="insights">
+          <h2>📊 Key Insights</h2>
+          <ul id="insights-list">
+            <li>Loading insights...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
