@@ -77,7 +77,9 @@ async function loadMonths() {
   const searchSelect = document.getElementById("search-month");
   searchSelect.innerHTML =
     '<option value="">All months</option>' +
-    months.map((month) => `<option value="${month}">${month}</option>`).join("");
+    months
+      .map((month) => `<option value="${month}">${month}</option>`)
+      .join("");
 }
 
 async function createYearCheckboxes() {
@@ -137,7 +139,9 @@ async function createHeatmap() {
       const temp = monthData.temperature;
       const color = getTemperatureColor(temp);
       html += `<div class="heatmap-cell" style="background-color: ${color}" 
-                         onclick="jumpToYearMonth(${year}, '${monthData.month}')" 
+                         onclick="jumpToYearMonth(${year}, '${
+        monthData.month
+      }')" 
                          title="${monthData.month} ${year}: ${temp}°C">
                          ${temp.toFixed(1)}
                        </div>`;
@@ -162,7 +166,7 @@ function jumpToYearMonth(year, month) {
   document.getElementById("month-select").value = month;
   loadYearData();
   loadTrendData();
-  
+
   // Switch to overview tab
   document.querySelectorAll(".tab-content").forEach((content) => {
     content.classList.remove("active");
@@ -203,7 +207,8 @@ function displayComparison(data) {
     '<div class="chart-container"><h4>Year Comparison</h4><div class="chart-wrapper"><canvas id="comparison-chart"></canvas></div></div>';
 
   // Add statistics table
-  html += '<table><thead><tr><th>Year</th><th>Avg Temp</th><th>Max Temp</th><th>Min Temp</th></tr></thead><tbody>';
+  html +=
+    "<table><thead><tr><th>Year</th><th>Avg Temp</th><th>Max Temp</th><th>Min Temp</th></tr></thead><tbody>";
 
   data.forEach((year) => {
     html += `<tr>
@@ -251,8 +256,8 @@ function displayComparison(data) {
       plugins: {
         legend: {
           display: true,
-          position: 'top',
-        }
+          position: "top",
+        },
       },
       scales: {
         y: {
@@ -378,15 +383,22 @@ async function loadYearData() {
   const stats = await statsResponse.json();
 
   // Update stats cards
-  document.getElementById("avg-temp").textContent = `${stats.avg_temperature}°C`;
-  document.getElementById("max-temp").textContent = `${stats.max_temperature}°C`;
-  document.getElementById("min-temp").textContent = `${stats.min_temperature}°C`;
+  document.getElementById(
+    "avg-temp"
+  ).textContent = `${stats.avg_temperature}°C`;
+  document.getElementById(
+    "max-temp"
+  ).textContent = `${stats.max_temperature}°C`;
+  document.getElementById(
+    "min-temp"
+  ).textContent = `${stats.min_temperature}°C`;
   document.getElementById("hottest-month").textContent = stats.hottest_month;
   document.getElementById("coldest-month").textContent = stats.coldest_month;
   document.getElementById("stat-year").textContent = year;
 
   const changeValue = stats.temp_change_since_1901;
-  const changeText = changeValue >= 0 ? `+${changeValue}°C` : `${changeValue}°C`;
+  const changeText =
+    changeValue >= 0 ? `+${changeValue}°C` : `${changeValue}°C`;
   document.getElementById("temp-change").textContent = changeText;
   document.getElementById("temp-change").style.color =
     changeValue >= 0 ? "#ff4444" : "#44ff44";
@@ -554,7 +566,9 @@ function updateInsights(stats) {
 
 // Event listeners
 document.getElementById("year-select").addEventListener("change", loadYearData);
-document.getElementById("month-select").addEventListener("change", loadTrendData);
+document
+  .getElementById("month-select")
+  .addEventListener("change", loadTrendData);
 
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener("DOMContentLoaded", init);
